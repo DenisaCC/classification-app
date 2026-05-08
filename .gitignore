@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.pyc
+.idea/
+
+checkpoints/
+*.pth
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# PyCharm
+.idea/
+
+# Environment variables
+.env
+
+# Data
+data/raw/
+data/processed/
+data/external/
+
+# Models / checkpoints
+models/
+checkpoints/
+*.pth
+*.pt
+*.onnx
+
+# Training outputs
+runs/
+outputs/
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

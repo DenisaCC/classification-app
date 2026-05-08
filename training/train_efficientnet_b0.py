@@ -1,19 +1,17 @@
 import torch.nn as nn
 import torch.optim as optim
 
-from src.config import EFFICIENTNET_B0_MODEL_PATH, BATCH_SIZE
-from src.data_utils import create_data_loaders
+from src.config import EFFICIENTNET_B0_MODEL_PATH
+from src.datasets import get_classification_dataloaders
 from src.models import build_model
 from src.train_utils import train_model
-from src.transforms_utils import get_transforms
 
 
 MODEL_NAME = "efficientnet_b0"
-EPOCHS = 15
+EPOCHS = 20
 FREEZE_EPOCHS = 2
 LEARNING_RATE = 0.0001
 WEIGHT_DECAY = 1e-4
-
 
 def freeze_backbone(model):
     """
@@ -54,7 +52,7 @@ def unfreeze_and_rebuild_optimizer(model):
 
     optimizer = optim.AdamW(
         model.parameters(),
-        lr=LEARNING_RATE * 0.2,
+        lr=LEARNING_RATE * 0.3,
         weight_decay=WEIGHT_DECAY,
     )
 
@@ -68,13 +66,7 @@ def unfreeze_and_rebuild_optimizer(model):
 
 
 def main():
-    train_transforms, eval_transforms = get_transforms(MODEL_NAME)
-
-    train_loader, val_loader, test_loader, class_names = create_data_loaders(
-        train_transform=train_transforms,
-        eval_transform=eval_transforms,
-        batch_size=BATCH_SIZE,
-    )
+    train_loader, val_loader, test_loader, class_names = get_classification_dataloaders()
 
     num_classes = len(class_names)
 
@@ -86,7 +78,7 @@ def main():
 
     freeze_backbone(model)
 
-    criterion = nn.CrossEntropyLoss()
+    criterion = nn.CrossEntropyLoss(label_smoothing=0.05)
 
     optimizer, scheduler = build_initial_optimizer_and_scheduler(model)
 

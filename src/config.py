@@ -4,22 +4,49 @@ import torch
 # Rădăcina proiectului: project/
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Date
-DATA_DIR = BASE_DIR / "data" / "raw"
-TRAIN_DIR = DATA_DIR / "Train"
-VAL_DIR = DATA_DIR / "Validation"
-TEST_DIR = DATA_DIR / "Test"
+# ==========================================================
+# DATE - BRISC 2025
+# ==========================================================
 
+DATA_DIR = BASE_DIR / "data"
+BRISC_DIR = DATA_DIR / "brisc2025"
 
-# Modele salvate
+# Classification task
+CLASSIFICATION_DIR = BRISC_DIR / "classification_task"
+TRAIN_DIR = CLASSIFICATION_DIR / "train"
+TEST_DIR = CLASSIFICATION_DIR / "test"
+
+# BRISC nu are neapărat folder separat de Validation.
+# Vom crea validation set din TRAIN_DIR folosind VALIDATION_SPLIT.
+VAL_DIR = None
+
+# Segmentation task
+SEGMENTATION_DIR = BRISC_DIR / "segmentation_task"
+
+SEGMENTATION_TRAIN_IMAGES_DIR = SEGMENTATION_DIR / "train" / "images"
+SEGMENTATION_TRAIN_MASKS_DIR = SEGMENTATION_DIR / "train" / "masks"
+
+SEGMENTATION_TEST_IMAGES_DIR = SEGMENTATION_DIR / "test" / "images"
+SEGMENTATION_TEST_MASKS_DIR = SEGMENTATION_DIR / "test" / "masks"
+
+# ==========================================================
+# MODELE SALVATE
+# ==========================================================
+
 CHECKPOINT_DIR = BASE_DIR / "checkpoints"
 CHECKPOINT_DIR.mkdir(exist_ok=True)
 
-SIMPLE_CNN_MODEL_PATH = CHECKPOINT_DIR / "simple_cnn_model.pth"
-RESNET18_MODEL_PATH = CHECKPOINT_DIR / "resnet18_model.pth"
-EFFICIENTNET_B0_MODEL_PATH = CHECKPOINT_DIR / "efficientnet_b0_model.pth"
+SIMPLE_CNN_MODEL_PATH = CHECKPOINT_DIR / "simple_cnn_brisc_model.pth"
+RESNET18_MODEL_PATH = CHECKPOINT_DIR / "resnet18_brisc_model.pth"
+EFFICIENTNET_B0_MODEL_PATH = CHECKPOINT_DIR / "efficientnet_b0_brisc_model.pth"
 
-# Setări generale
+# Pentru segmentare, mai târziu
+UNET_MODEL_PATH = CHECKPOINT_DIR / "unet_brisc_model.pth"
+
+# ==========================================================
+# SETĂRI GENERALE
+# ==========================================================
+
 IMAGE_SIZE = (224, 224)
 BATCH_SIZE = 32
 RANDOM_SEED = 42
@@ -31,6 +58,21 @@ NUM_WORKERS = 0
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-# Normalizare ImageNet pentru modele preantrenate
+# ==========================================================
+# CLASE
+# ==========================================================
+
+NUM_CLASSES = 4
+
+# Atenție: ordinea exactă trebuie verificată cu train_dataset.classes.
+# ImageFolder sortează clasele alfabetic.
+CLASS_NAMES = ["glioma", "meningioma", "no_tumor", "pituitary"]
+
+# ==========================================================
+# NORMALIZARE
+# ==========================================================
+
+# Normalizare ImageNet pentru modele preantrenate:
+# ResNet18, EfficientNet-B0 etc.
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]

@@ -1,52 +1,35 @@
-from pathlib import Path
-
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torchvision import datasets, transforms
-from torch.utils.data import DataLoader
 
-# =====================
-# PATHS
-# =====================
-BASE_DIR = Path(__file__).resolve().parent.parent
-TRAIN_DIR = BASE_DIR / "data" / "raw" / "Train"
-TEST_DIR = BASE_DIR / "data" / "raw" / "Test"
+from src.datasets import get_classification_dataloaders
+from src.config import DEVICE, SIMPLE_CNN_MODEL_PATH
+
 
 # =====================
 # PARAMETRI
 # =====================
-IMAGE_SIZE = (224, 224)
-BATCH_SIZE = 32
+
 EPOCHS = 5
 LEARNING_RATE = 0.001
 
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-# =====================
-# TRANSFORMARI
-# =====================
-transform = transforms.Compose([
-    transforms.Resize(IMAGE_SIZE),
-    transforms.ToTensor()
-])
 
 # =====================
 # DATA
 # =====================
-train_dataset = datasets.ImageFolder(root=TRAIN_DIR, transform=transform)
-test_dataset = datasets.ImageFolder(root=TEST_DIR, transform=transform)
 
-train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
-test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
+train_loader, val_loader, test_loader, class_names = get_classification_dataloaders()
 
-NUM_CLASSES = len(train_dataset.classes)
+NUM_CLASSES = len(class_names)
 
-print("Clase:", train_dataset.classes)
+print("Clase:", class_names)
+print("Device folosit:", DEVICE)
+
 
 # =====================
 # MODEL CNN
 # =====================
+
 class SimpleCNN(nn.Module):
     def __init__(self, num_classes):
         super().__init__()
@@ -76,18 +59,24 @@ class SimpleCNN(nn.Module):
 
 model = SimpleCNN(NUM_CLASSES).to(DEVICE)
 
+
 # =====================
 # LOSS + OPTIMIZER
 # =====================
+
 criterion = nn.CrossEntropyLoss()
 optimizer = optim.Adam(model.parameters(), lr=LEARNING_RATE)
 
+
 # =====================
-# TRAINING
+# TRAINING + VALIDARE
 # =====================
+
 for epoch in range(EPOCHS):
     model.train()
-    total_loss = 0
+    train_loss = 0
+    train_correct = 0
+    train_total = 0
 
     for images, labels in train_loader:
         images, labels = images.to(DEVICE), labels.to(DEVICE)
@@ -100,13 +89,48 @@ for epoch in range(EPOCHS):
         loss.backward()
         optimizer.step()
 
-        total_loss += loss.item()
+        train_loss += loss.item()
 
-    print(f"Epoch {epoch+1}/{EPOCHS}, Loss: {total_loss:.4f}")
+        _, predicted = torch.max(outputs, 1)
+        train_total += labels.size(0)
+        train_correct += (predicted == labels).sum().item()
+
+    train_accuracy = 100 * train_correct / train_total
+
+    # Validare
+    model.eval()
+    val_loss = 0
+    val_correct = 0
+    val_total = 0
+
+    with torch.no_grad():
+        for images, labels in val_loader:
+            images, labels = images.to(DEVICE), labels.to(DEVICE)
+
+            outputs = model(images)
+            loss = criterion(outputs, labels)
+
+            val_loss += loss.item()
+
+            _, predicted = torch.max(outputs, 1)
+            val_total += labels.size(0)
+            val_correct += (predicted == labels).sum().item()
+
+    val_accuracy = 100 * val_correct / val_total
+
+    print(
+        f"Epoch {epoch + 1}/{EPOCHS} | "
+        f"Train Loss: {train_loss:.4f} | "
+        f"Train Acc: {train_accuracy:.2f}% | "
+        f"Val Loss: {val_loss:.4f} | "
+        f"Val Acc: {val_accuracy:.2f}%"
+    )
+
 
 # =====================
-# EVALUARE
+# EVALUARE PE TEST
 # =====================
+
 model.eval()
 correct = 0
 total = 0
@@ -121,17 +145,15 @@ with torch.no_grad():
         total += labels.size(0)
         correct += (predicted == labels).sum().item()
 
-accuracy = 100 * correct / total
-print(f"\nAccuracy: {accuracy:.2f}%")
+test_accuracy = 100 * correct / total
+
+print(f"\nTest Accuracy: {test_accuracy:.2f}%")
 
 
+# =====================
+# SALVARE MODEL
+# =====================
 
-#=========================
-MODEL_DIR = BASE_DIR / "models"
-MODEL_DIR.mkdir(exist_ok=True)
+torch.save(model.state_dict(), SIMPLE_CNN_MODEL_PATH)
 
-MODEL_PATH = MODEL_DIR / "simple_cnn.pth"
-
-torch.save(model.state_dict(), MODEL_PATH)
-
-print(f"Model salvat la: {MODEL_PATH}")
+print(f"Model salvat la: {SIMPLE_CNN_MODEL_PATH}")
