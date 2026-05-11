@@ -30,18 +30,38 @@ SEGMENTATION_TEST_IMAGES_DIR = SEGMENTATION_DIR / "test" / "images"
 SEGMENTATION_TEST_MASKS_DIR = SEGMENTATION_DIR / "test" / "masks"
 
 # ==========================================================
-# MODELE SALVATE
+# FOLDERE OUTPUT / CHECKPOINTS
 # ==========================================================
 
 CHECKPOINT_DIR = BASE_DIR / "checkpoints"
 CHECKPOINT_DIR.mkdir(exist_ok=True)
 
+OUTPUTS_DIR = BASE_DIR / "outputs"
+OUTPUTS_DIR.mkdir(exist_ok=True)
+
+# ==========================================================
+# MODELE SALVATE - CLASIFICARE
+# ==========================================================
+
 SIMPLE_CNN_MODEL_PATH = CHECKPOINT_DIR / "simple_cnn_brisc_model.pth"
 RESNET18_MODEL_PATH = CHECKPOINT_DIR / "resnet18_brisc_model.pth"
 EFFICIENTNET_B0_MODEL_PATH = CHECKPOINT_DIR / "efficientnet_b0_brisc_model.pth"
 
-# Pentru segmentare, mai târziu
-UNET_MODEL_PATH = CHECKPOINT_DIR / "unet_brisc_model.pth"
+RESNET18_AUG_MODEL_PATH = CHECKPOINT_DIR / "resnet18_brisc_augmented_model.pth"
+EFFICIENTNET_B0_AUG_MODEL_PATH = CHECKPOINT_DIR / "efficientnet_b0_brisc_augmented_model.pth"
+RESNET18_EXPERIMENT_MODEL_PATH = CHECKPOINT_DIR / "resnet18_experiment_20epochs.pth"
+
+# ==========================================================
+# MODELE SALVATE - SEGMENTARE
+# ==========================================================
+
+# Model vechi, dacă vrei să-l păstrezi ca referință
+UNET_MODEL_PATH = CHECKPOINT_DIR / "unet_brisc_model_5epochs.pth"
+ATTENTION_UNET_MODEL_PATH = CHECKPOINT_DIR / "attention_unet_brisc_best.pth"
+
+# Modelul NOU, curat, de la care repornim segmentarea
+UNET_SEGMENTATION_MODEL_PATH = CHECKPOINT_DIR / "unet_segmentation_clean_best.pth"
+UNET_SEGMENTATION_AUG_MODEL_PATH = CHECKPOINT_DIR / "unet_segmentation_aug_best.pth"
 
 # ==========================================================
 # SETĂRI GENERALE
